@@ -104,7 +104,7 @@
     <h1>Are you still mad?🥹 </h1>
 
     <div class="buttons">
-      <button id="yesBtn">YES 💖</button>
+      <button id="yesBtn">YES🫣</button>
       <button id="noBtn">NO 💔</button>
       <img id="jeff" src="jeff.png" alt="Jeff the Landshark">
     </div>
@@ -244,28 +244,36 @@
   });
 
   noBtn.addEventListener("click", () => {
+    noBtn.textContent = "please press yes🥺";
     jeff.src = "jeff_sad.png";
     jeff.style.animation = "none";
     gsap.killTweensOf(jeff);
     gsap.killTweensOf(noBtn);
 
+    // Since we'll be animating left/top, remove the 'right' constraint and any transforms
+    gsap.set(noBtn, { x: 0, y: 0, right: 'auto', left: noBtn.offsetLeft, top: noBtn.offsetTop });
+
     const jeff_x = yesBtn.offsetLeft + (yesBtn.offsetWidth / 2) - (jeff.offsetWidth / 2);
-    const jeff_y = yesBtn.offsetTop + yesBtn.offsetHeight + 10; // 10px gap
+    const jeff_y = yesBtn.offsetTop + yesBtn.offsetHeight + 50;
 
     gsap.to(jeff, {
         x: jeff_x,
         y: jeff_y,
-        scale: 1,
+        scale: 2,
         duration: 0.5,
         ease: "power2.out",
         onComplete: () => {
-            // Now jeff's new size should be available
-            const noBtn_x = jeff_x + (jeff.offsetWidth / 2) - (noBtn.offsetWidth / 2) - 30;
-            const noBtn_y = jeff_y + jeff.offsetHeight + 10;
+            // Position of jeff is its original position + transform
+            const jeff_visual_left = jeff.offsetLeft + gsap.getProperty(jeff, "x");
+            const jeff_visual_top = jeff.offsetTop + gsap.getProperty(jeff, "y");
+            
+            // Now calculate noBtn's target based on jeff's final state
+            const noBtn_target_left = jeff_visual_left + (jeff.offsetWidth / 2) - (noBtn.offsetWidth / 2) + 20;
+            const noBtn_target_top = jeff_visual_top + jeff.offsetHeight + 50;
 
             gsap.to(noBtn, {
-                x: noBtn_x,
-                y: noBtn_y,
+                left: noBtn_target_left,
+                top: noBtn_target_top,
                 duration: 0.5,
                 ease: "power2.out"
             });
